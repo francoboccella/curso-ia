@@ -1,0 +1,138 @@
+
+{
+  "name": "Día 51 - Clasificador industrial mediante API de IA",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "ff56393d-b106-426a-baf6-a31e32824598",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8dbfd4fd-f74c-4a74-b59b-09f0508d4510",
+              "name": "solicitud",
+              "value": "La máquina número 2 presenta la rotura de un engranaje en su sistema de transmisión.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [224, 0],
+      "id": "b98075c0-9ed9-4aac-90b9-a6a145c40b74",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"systemInstruction\": {\n    \"parts\": [\n      {\n        \"text\": \"Sos un especialista en mantenimiento industrial. Clasifica la solicitud como Electrica, Mecanica o Hidraulica. Responde unicamente con la categoria correspondiente.\"\n      }\n    ]\n  },\n  \"contents\": [\n    {\n      \"role\": \"user\",\n      \"parts\": [\n        {\n          \"text\": $json.solicitud\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"temperature\": 0.2\n  }\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [448, 0],
+      "id": "601e5019-7106-45e4-99fc-88c421586249",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d60d8c21-a2f2-40ad-9786-4fb269fc21dd",
+              "name": "clasificacion",
+              "value": "={{ $json.candidates[0].content.parts[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "6de311af-3c27-42b5-8390-2f2dd0e5e3da",
+              "name": "tokens_entrada",
+              "value": "={{ $json.usageMetadata.promptTokenCount }}",
+              "type": "number"
+            },
+            {
+              "id": "c56fa846-384b-42a0-915e-77df36c339a2",
+              "name": "tokens_salida",
+              "value": "={{ $json.usageMetadata.candidatesTokenCount }}",
+              "type": "number"
+            },
+            {
+              "id": "ac5950e3-ca7c-4cb2-9829-784089a727da",
+              "name": "tokens_totales",
+              "value": "={{ $json.usageMetadata.totalTokenCount }}",
+              "type": "number"
+            },
+            {
+              "id": "06a9b33a-bb04-4df5-8be0-f298e2141e7e",
+              "name": "modelo",
+              "value": "={{ $json.modelVersion }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [672, 0],
+      "id": "bbec47f5-36ca-444f-9f62-a1c72070457c",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
